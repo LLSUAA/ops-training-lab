@@ -13,3 +13,23 @@ services:
       - "8080:80"            # 5. 端口映射 (宿主机端口 : 容器内端口)
     volumes:
       - ./html:/usr/share/nginx/html  # 6. 数据卷持久化 (宿主机目录 : 容器内目录)
+```
+
+## 2. 高频运维生命周期命令
+**静默拉起**：docker compose up -d
+
+**优雅销毁容器与网络**：docker compose down
+
+**实时追踪服务日志**：docker compose logs -f <服务名>
+
+**进入容器内部终端**：docker exec -it <容器名> /bin/bash (Alpine 系统使用 /bin/sh)
+
+## 3. 容器异常无法启动排障链路
+当容器状态为 Exited 或反复重启时：
+
+**查查现场死因**：第一时间执行 docker logs <容器名> 看标准错误输出。
+
+**查端口冲突**：如果报错 bind: address already in use，通过 ss -lntup 排查宿主机对应端口是否已被其他程序占用。
+
+**查挂载权限**：确认 volumes 映射的宿主机目录是否存在，且容器内的运行用户（如 mysql）是否有权限读写该宿主机目录。
+
