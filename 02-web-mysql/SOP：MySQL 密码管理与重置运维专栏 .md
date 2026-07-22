@@ -1,10 +1,9 @@
-# MySQL 密码管理与重置运维 SOP
+# SOP：MySQL 密码管理与重置运维专栏 
 
 > **适用版本**：MySQL 5.7.6+ / 8.0+
 > **适用系统**：Linux（Systemd / SysVinit）及 Docker / K8s 容器环境
 > **SOP 编号**：DBA-OS-001
 > **最后修订**：2026-07-11
-
 
 ## 方案分类总览
 
@@ -379,3 +378,117 @@ SET GLOBAL validate_password_policy = 0;   -- MySQL 5.7
 ```
 
 ---
+
+
+
+## 附录
+#### Systemd 覆写法（简化版保存）
+
+**适用场景**：忘记 root 密码，系统为 Systemd 管理（CentOS 7+ / Ubuntu 16+ / Debian 8+）。
+
+**核心优势**：零侵入配置文件，操作结束删除覆写目录即可彻底消除后门，无“忘删配置行”风险。
+
+**操作步骤**：
+#### 第 1 步：停止 MySQL 服务
+```bash
+
+sudo systemctl stop mysql
+# 若服务名为 mysqld
+sudo systemctl stop mysqld
+# 确认进程已完全退出
+ps aux | grep -v grep | grep mysqld
+
+```
+
+#### 第 2 步：获取真实的 MySQL 启动路径（关键修正步骤）
+
+请务必执行此步，不要照抄路径：
+
+```bash
+MYSQLD_PATH=$(systemctl cat mysql 2>/dev/null | grep -E '^ExecStart=' | head -1 | cut -d '=' -f 2 | awk '{print $1}')
+# 如果变量为空（某些系统 cat 可能被屏蔽），则使用 which 备用
+
+if [ -z "$MYSQLD_PATH" ]; then
+
+  MYSQLD_PATH=$(which mysqld)
+
+fi
+
+echo "检测到的 MySQL 路径为: $MYSQLD_PATH"
+
+# 确认路径存在且非空，再继续下一步
+
+```
+
+#### 第 3 步：创建 Systemd 覆写目录
+
+```bash
+sudo mkdir -p /etc/systemd/system/mysql.service.d
+# 或（服务名为 mysqld 时）
+sudo mkdir -p /etc/systemd/system/mysqld.service.d
+```
+
+#### 第 4 步：注入越权启动参数（使用动态获取的路径）
+
+将上一步获取的 `${MYSQLD_PATH}` 填入下方：
+```bash
+# 假设获取到的路径是 /usr/sbin/mysqld，请按实际替换
+sudo tee /etc/systemd/system/mysql.service.d/override.conf << 'EOF'
+
+[Service]
+
+ExecStart=
+
+ExecStart=/usr/sbin/mysqld --skip-grant-tables --skip-networking
+
+EOF
+
+```
+
+> **参数说明**：`--skip-networking` 用于救援期间禁止远程访问，防止意外暴露。
+
+#### 第 5 步：重载并启动
+```bash
+sudo systemctl daemon-reload
+sudo systemctl start mysql   # 或 mysqld
+```
+
+#### 第 6 步：免密登录并重置密码（严格按顺序）
+
+```bash
+
+mysql -u root
+
+```
+
+进入命令行后，**必须按 1 → 2 → 3 顺序执行**：
+
+```sql
+-- 1. 唤醒权限表（若不执行此步，ALTER USER 将报错 ERROR 1290）
+FLUSH PRIVILEGES;
+-- 2. 重置密码（替换 'root'@'localhost' 为步骤 2.4 中查到的 Host）
+ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '你的新密码';
+-- 3. 刷新并退出
+FLUSH PRIVILEGES;
+EXIT;
+
+```
+
+#### 第 7 步：彻底清除覆写痕迹并恢复正常 
+
+```bash
+
+# 停止服务
+sudo systemctl stop mysql 
+# 删除整个覆写目录（彻底消除后门）
+sudo rm -rf /etc/systemd/system/mysql.service.d
+# 或
+sudo rm -rf /etc/systemd/system/mysqld.service.d 
+# 重载 Systemd
+sudo systemctl daemon-reload
+# 正常启动服务
+sudo systemctl start mysql
+# 验证新密码
+mysql -u root -p
+
+```
