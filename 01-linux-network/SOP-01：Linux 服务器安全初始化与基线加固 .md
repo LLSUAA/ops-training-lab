@@ -1,4 +1,4 @@
-# Linux 服务器安全初始化与基线加固 SOP（完整交付版）
+# SOP-01：Linux 服务器安全初始化与基线加固 
 
 > **适用版本**：Ubuntu 20.04 / 22.04 LTS
 > **最后修订**：2026-07-19
@@ -109,7 +109,7 @@
 **目的：预装常用排障命令，防止遇到故障时才发现缺工具。**
 
 ```bash
-sudo apt update && sudo apt install -y vim curl wget net-tools lsof htop tree git unzip zip
+sudo apt update && sudo apt install -y vim curl wget net-tools lsof htop tree git unzip zip dnsutils netcat-openbsd telnet
 ```
 
 

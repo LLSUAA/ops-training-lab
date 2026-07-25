@@ -1,4 +1,4 @@
-# Linux 定时任务与 Shell 排障 SOP
+# SOP-05：Linux 定时任务与 Shell 排障 
 
 ## 1. 目的
 规范 Shell 自动化脚本的编写与定时任务（Crontab）的部署基线，防止脚本静默失效。
@@ -9,10 +9,10 @@
 3. **输出重定向**：Crontab 任务必须在末尾追加 `>> /var/log/xxx.log 2>&1`，否则脚本报错将无迹可寻。
 4. **权限赋予**：部署前必须执行 `chmod +x <脚本名>`。
 
-## 3. 经典面试题：Crontab 不执行怎么排查？
+## 3. 经典题：Crontab 不执行怎么排查？
 当发现定时任务没有生效时，按以下 5 步排查：
-1. **看服务状态**：`systemctl status cron`，确认定时服务本身没挂。
-2. **看系统日志**：`grep CRON /var/log/syslog`，看有没有准点触发执行的记录。
+1. **看服务状态**：`systemctl status cron`，确认定时服务本身没挂。（CentOS：`systemctl status crond`）
+2. **看系统日志**：`grep CRON /var/log/syslog`，看有没有准点触发执行的记录。（按发行版区分：Ubuntu/Debian 用 `/var/log/syslog`，CentOS/RHEL 用 `/var/log/cron`）
 3. **看语法和路径**：`crontab -l` 检查 5 个星号的时间语法对不对，确认是否使用了绝对路径。
 4. **看脚本权限**：确认脚本文件是否有 `+x` 权限。
 5. **看环境变量**：尝试手动在终端执行该脚本。很多时候是脚本里依赖了某个环境变量（比如 Java 路径），但 Cron 的微型环境里没有加载这个变量，导致手动跑成功，定时跑报错。

@@ -1,4 +1,4 @@
-## SOP-05：Zabbix 6.0 监控体系（一）—— Server 与 Agent 部署
+## SOP-01：Zabbix 6.0 监控体系（一）—— Server 与 Agent 部署
 
 > 覆盖技能点：熟悉 Zabbix 6.0 体系，能独立部署 Server/Agent 端。
 

@@ -12,7 +12,7 @@ if [ "$EUID" -ne 0 ]; then
   exit 1
 fi
 
-TARGET_USER="caleb_144"
+TARGET_USER="<你的用户名>"
 #自行修改用户名
 
 echo "--- 1. 备份并替换 APT 源 (阿里云) ---"
