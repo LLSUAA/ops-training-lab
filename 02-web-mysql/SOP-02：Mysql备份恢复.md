@@ -23,7 +23,7 @@
 任意时间点恢复 = 最近一次全量备份 + 全量之后的 binlog 增量重放
 ```
 
-> **面试话术**："小库我用 mysqldump 做每天全量 + binlog 做增量，能恢复到任意误操作之前的时间点。大库才需要 xtrabackup，初级场景 mysqldump 足够，关键是把备份校验和恢复演练做扎实——备份不验证等于没备份。"
+> **总结**："小库我用 mysqldump 做每天全量 + binlog 做增量，能恢复到任意误操作之前的时间点。大库才需要 xtrabackup，初级场景 mysqldump 足够，关键是把备份校验和恢复演练做扎实——备份不验证等于没备份。"
 
 ---
 
@@ -45,7 +45,7 @@
 | `-t` / `--no-create-info` | 只备份数据 | 特殊场景 |
 | `--set-gtid-purged=OFF` | 主从架构备份时关闭 GTID 写入 | 主从场景加 |
 
-### 2.2 锁机制说明（面试高频）
+### 2.2 锁机制说明（高频）
 
 ```
 不加 --single-transaction：
@@ -154,7 +154,7 @@ SET autocommit=1; SET unique_checks=1; SET foreign_key_checks=1;
 
 ---
 
-## 5. Binlog 增量恢复（PITR，面试加分核心）
+## 5. Binlog 增量恢复（PITR，加分核心）
 
 ### 5.1 确认 binlog 已开启
 
