@@ -485,7 +485,10 @@ awk -F'upstream_response_time=' '{split($2,a," "); if(a[1]>5) print}' access.log
     notifempty
     sharedscripts                    # ← 重要！只执行一次 postrotate
     postrotate
-        [ -f /var/run/nginx.pid ] && kill -USR1 $(cat /var/run/nginx.pid)
+        [ -s /var/run/nginx.pid ] && kill -USR1 $(cat /var/run/nginx.pid)
+        # -s 通常比 -f 更稳妥
+        # [ -f FILE ]：只判断文件是否存在（常规文件且非目录/符号链接指向的常规文件）。只要文件在，哪怕里面是空的（0 字节）也返回真。
+        # [ -s FILE ]：判断文件是否存在且大小大于 0 字节（非空）
         # USR1 信号让 Nginx 重新打开日志文件（不中断服务）
     endscript
 }
